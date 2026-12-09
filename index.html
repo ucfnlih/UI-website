@@ -11,7 +11,7 @@
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;}
 nav{position:sticky;top:0;z-index:100;background:rgba(13,17,23,0.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:56px;}
-.nav-brand{font-size:15px;font-weight:600;color:var(--text);}
+.nav-brand{font-size:15px;font-weight:600;color:var(--text);white-space:nowrap;flex-shrink:0;margin-right:1.5rem;}
 .nav-links{display:flex;}
 .nav-links a{color:var(--muted);font-size:13px;text-decoration:none;padding:0 14px;height:56px;display:flex;align-items:center;border-bottom:2px solid transparent;transition:color .15s,border-color .15s;}
 .nav-links a:hover{color:var(--text);}
@@ -133,6 +133,43 @@ h2{font-size:clamp(1.8rem,3vw,2.5rem);font-weight:700;letter-spacing:-.025em;mar
 @media(max-width:860px){.stats-charts-grid{grid-template-columns:1fr;}}
 .chart-panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.5rem;}
 .chart-panel-title{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
+/* ---- simplified layout ---- */
+section{padding:4rem 2rem;}
+#intro{padding-top:5rem;padding-bottom:3.5rem;}
+h1{font-size:clamp(2rem,4.2vw,3rem);margin-bottom:1rem;}
+.intro-sub{font-size:16.5px;max-width:720px;margin-bottom:2rem;}
+h2{font-size:clamp(1.5rem,2.4vw,1.9rem);margin-bottom:.35rem;}
+.section-sub{font-size:14.5px;margin-bottom:1.75rem;max-width:760px;}
+.stat-strip{display:flex;flex-wrap:wrap;border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow:hidden;}
+.stat-strip>div{flex:1;min-width:150px;padding:1rem 1.25rem;border-right:1px solid var(--border);}
+.stat-strip>div:last-child{border-right:none;}
+.stat-strip b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;color:var(--text);}
+.stat-strip span{font-size:12px;color:var(--muted);}
+.intro-actions{display:flex;gap:10px;margin-top:1.75rem;flex-wrap:wrap;}
+.btn{display:inline-block;background:var(--accent);color:#0d1117;font-size:13.5px;font-weight:600;text-decoration:none;padding:9px 18px;border-radius:8px;}
+.btn:hover{opacity:.88;}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border);}
+.btn-ghost:hover{background:var(--surface2);opacity:1;}
+.sub-title{font-size:18px;font-weight:700;letter-spacing:-.01em;margin-bottom:.3rem;}
+.sub-lead{font-size:14px;color:var(--muted);}
+.narrative-block-header{margin-bottom:1.25rem;}
+.cs-wrap{margin-top:3rem;padding-top:2.5rem;border-top:1px solid var(--border);}
+.cs-head{margin-bottom:1.25rem;}
+.steps{list-style:none;counter-reset:step;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem;margin:0;padding:0;}
+.steps li{counter-increment:step;position:relative;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.4rem 1.25rem 3.6rem;}
+.steps li::before{content:counter(step);position:absolute;left:1.2rem;top:1.15rem;width:26px;height:26px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.steps h3{font-size:15px;font-weight:600;margin-bottom:6px;}
+.steps p{font-size:13.5px;color:var(--muted);line-height:1.65;}
+.steps p a{color:var(--accent);text-decoration:none;}
+.steps .formula{margin-top:10px;}
+.step-fact{margin-top:10px;font-size:12.5px;color:var(--text);border-left:2px solid var(--accent);padding-left:10px;}
+.method-fig{margin-top:1.5rem;max-width:900px;}
+.cs-case::after{display:none;}
+.cs-case{border-radius:14px;padding:1.6rem 1.75rem;}
+.cs-overview{background:var(--surface);border-radius:14px;}
+.cs-num{font-size:44px;-webkit-text-stroke:0;color:var(--c);opacity:.9;}
+.cs-top{gap:1.1rem;margin-bottom:1.2rem;}
+.case-card{padding:1.5rem;border-radius:12px;}
 .map-note{display:flex;gap:1.5rem;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:1.25rem;padding:14px 18px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;font-size:13px;color:var(--muted);line-height:1.65;}
 .map-note>div{flex:1;min-width:280px;}
 .map-note b{color:var(--text);}
@@ -240,33 +277,31 @@ footer{border-top:1px solid var(--border);padding:2rem;text-align:center;color:v
     <a href="#intro" class="active">Overview</a>
     <a href="#map-section">Map</a>
     <a href="#stats-section">Statistics</a>
-    <a href="#narratives">Narratives</a>
+    <a href="#narratives">Stories</a>
     <a href="#methods">Methods</a>
     <a href="#download">Data</a><a href="#team">Team</a>
   </div>
 </nav>
 
 <section id="intro">
-  <div class="intro-label">National County-Level Dataset</div>
-  <h1>Unemployment Risk<br>Across America</h1>
-  <p class="intro-sub">A county x industry x month panel covering all 50 states, DC and 20 NAICS sectors. Where state agencies do not report claims, values are imputed using a hurdle model, and each imputed county x sector carries a confidence score quantifying its expected reliability.</p>
-  <div class="stat-row">
-    <div class="stat-card"><div class="stat-label">Counties</div><div class="stat-value" style="color:var(--accent)" id="st-counties">3,152</div></div>
-    <div class="stat-card"><div class="stat-label">NAICS Sectors</div><div class="stat-value" style="color:var(--accent)" id="st-sectors">20</div></div>
-    <div class="stat-card"><div class="stat-label">Observed States</div><div class="stat-value" style="color:var(--accent2)" id="st-obs-states">16</div></div>
-    <div class="stat-card"><div class="stat-label">Imputed States</div><div class="stat-value" style="color:#f0883e" id="st-imp-states">35</div></div>
-    <div class="stat-card"><div class="stat-label">Observed Cells</div><div class="stat-value" style="color:var(--accent2)" id="st-obs-share">13.2%</div></div>
-    <div class="stat-card"><div class="stat-label">Time Span</div><div class="stat-value" style="color:var(--muted)" id="st-span">2017–2024</div></div>
+  <h1>Unemployment Risk Across America</h1>
+  <p class="intro-sub">Monthly unemployment insurance claims and claims-based unemployment risk for every U.S. county and two-digit industry. Records reported by state agencies are kept as observed; the remaining county-industry-months are estimated with a model validated on held-out states, and every estimate is labeled and carries a confidence score.</p>
+  <div class="stat-strip">
+    <div><b>3,153</b><span>counties · 50 states + DC</span></div>
+    <div><b>20</b><span>NAICS sectors</span></div>
+    <div><b>96</b><span>months, 2017–2024</span></div>
+    <div><b>6.05M</b><span>county-industry-month cells</span></div>
+    <div><b style="color:var(--accent2)">9.95%</b><span>observed, from 16 states</span></div>
   </div>
-  <p style="font-size:12px;color:var(--muted);margin-top:1rem;" id="st-note">Continued claims · 96 monthly periods · observed cells = county x sector x month cells with reported claims.</p>
+  <div class="intro-actions">
+    <a class="btn" href="#map-section">Explore the map</a>
+    <a class="btn btn-ghost" href="#methods">How it was built</a>
+  </div>
 </section>
 
 <section id="map-section" style="max-width:1300px">
-  <div class="section-label">Interactive Explorer</div>
-  <div class="map-header">
-    <div><div class="map-title">County Unemployment Risk Map</div><div class="map-subtitle">Click any county to see details in the panel</div></div>
-    <div style="font-size:13px;color:var(--muted);padding:4px 0;">Continued Claims</div>
-  </div>
+  <h2>County Map</h2>
+  <p class="section-sub">Continued claims, by county, sector and month. Click a county for details.</p>
   <div class="controls-row">
     <span class="ctrl-label">SECTOR</span>
     <select id="sector-select">
@@ -348,9 +383,8 @@ footer{border-top:1px solid var(--border);padding:2rem;text-align:center;color:v
 </section>
 
 <section id="stats-section">
-  <div class="section-label">Data Insights</div>
   <h2>Summary Statistics</h2>
-  <p class="section-sub" id="stats-sub">Pooled unemployment risk, continued claims, January 2017 – December 2024, all counties. Each county x sector x month uses observed claims where reported and model estimates elsewhere; risk is pooled as total claims / (total claims + total employment).</p>
+  <p class="section-sub" id="stats-sub">Pooled risk = total claims / (total claims + total employment), all counties, 2017–2024.</p>
   <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:1.5rem;margin-top:2rem;" class="stats-charts-grid">
     <div class="chart-panel">
       <div class="chart-panel-title">Pooled Risk by Sector, 2017–2024</div>
@@ -363,7 +397,7 @@ footer{border-top:1px solid var(--border);padding:2rem;text-align:center;color:v
     </div>
   </div>
   <div class="big-stat-row" style="margin-top:1.5rem;">
-    <div class="big-stat"><div class="big-stat-val" id="bs-cells">4.58M</div><div class="big-stat-lbl">county x sector x month cells</div></div>
+    <div class="big-stat"><div class="big-stat-val" id="bs-cells">4.58M</div><div class="big-stat-lbl">cells with defined risk (QCEW employment &gt; 0)</div></div>
     <div class="big-stat"><div class="big-stat-val" id="bs-conf">0.49</div><div class="big-stat-lbl">median confidence, imputed cells</div></div>
     <div class="big-stat"><div class="big-stat-val" id="bs-high" style="color:#bfdbfe">15%</div><div class="big-stat-lbl">imputed cells with score &gt; 0.8</div></div>
     <div class="big-stat"><div class="big-stat-val" id="bs-low" style="color:#a5b4fc">9%</div><div class="big-stat-lbl">imputed cells with score ≤ 0.2</div></div>
@@ -377,13 +411,6 @@ footer{border-top:1px solid var(--border);padding:2rem;text-align:center;color:v
   fetch('webdata/summary.json').then(r=>r.json()).then(S=>{
     // ── headline numbers ──
     const set=(id,t)=>{const el=document.getElementById(id); if(el) el.textContent=t;};
-    set('st-counties', S.n_counties.toLocaleString());
-    set('st-sectors', S.n_sectors);
-    set('st-obs-states', S.n_states_observed);
-    set('st-imp-states', S.n_states_total - S.n_states_observed);
-    set('st-obs-share', pct(S.share_observed,1));
-    set('st-span', S.first_month.slice(0,4)+'–'+S.last_month.slice(0,4));
-    set('st-note', 'Continued claims · '+S.n_months+' monthly periods · observed cells = county x sector x month cells with reported claims.');
     set('bs-cells', (S.n_cells/1e6).toFixed(2)+'M');
     set('bs-conf', S.median_conf_imputed.toFixed(2));
     set('bs-high', pct(S.share_conf_high,0));
@@ -443,13 +470,12 @@ footer{border-top:1px solid var(--border);padding:2rem;text-align:center;color:v
 </script>
 
 <section id="narratives" style="max-width:1300px">
-  <div class="section-label">Research Stories</div>
-  <h2>Example Narratives</h2>
-  <p class="section-sub" style="max-width:900px">How this data - and its predecessor, state-level unemployment risk - has been used to answer real labor market questions.</p>
+  <h2>Research Stories</h2>
+  <p class="section-sub">What claims-based unemployment risk reveals, first at the state level and now by county.</p>
 
   <div class="narrative-block">
     <div class="narrative-block-header">
-      <h3 class="narrative-block-title">Built on State-Level Unemployment Risk</h3>
+      <h3 class="sub-title">Earlier work: state-level unemployment risk</h3>
     </div>
 
     <div class="case-card">
@@ -504,9 +530,8 @@ footer{border-top:1px solid var(--border);padding:2rem;text-align:center;color:v
   <!-- ================= New Stories at County Resolution ================= -->
   <div class="cs-wrap" id="county-stories">
     <div class="cs-head">
-      <div class="cs-eyebrow">From the data descriptor</div>
-      <h3 class="cs-title">New Stories at <span class="grad">County Resolution</span></h3>
-      <p class="cs-lead">Four applications from our dataset paper, each showing something that county × industry × month resolution reveals and that state-level or all-sector statistics hide.</p>
+      <h3 class="sub-title">New: county-level case studies</h3>
+      <p class="sub-lead">Four applications from the dataset paper, each showing a pattern that state or all-sector statistics hide.</p>
     </div>
 
     <div class="cs-overview cs-reveal">
@@ -685,47 +710,46 @@ footer{border-top:1px solid var(--border);padding:2rem;text-align:center;color:v
   </div>
 </section>
 <section id="methods">
-  <div class="section-label">Methodology</div>
   <h2>How We Built This Dataset</h2>
-  <p class="section-sub">Unemployment risk is estimated at the county x industry x month level using observed claims and a validated imputation model.</p>
-  <div class="method-grid">
-    <div class="method-card">
-      <div class="method-icon">[Risk]</div>
-      <h3>Unemployment Risk</h3>
-      <p>Rather than raw claim counts, we compute unemployment risk as a normalized measure of labor market stress within each county-industry cell, enabling comparisons across counties of different sizes.</p>
-      <div class="formula">Unemployment Risk =<br>UI Claims / (UI Claims + Employment)</div>
-    </div>
-    <div class="method-card">
-      <div class="method-icon">[Sources]</div>
-      <h3>Data Sources</h3>
-      <p>Observed UI claims come from state workforce agencies - the exact set of states differs between initial and continued claims. Employment denominators are from BLS QCEW (quarterly, aggregated to monthly). Demographic covariates are from Census ACS 5-year estimates (DP03, 2015-2023).</p>
-    </div>
-    <div class="method-card">
-      <div class="method-icon">[Model]</div>
-      <h3>Imputation Model</h3>
-      <p>For states without observed claims, a two-stage hurdle model predicts values: a logistic classifier predicts claim presence; a count regression estimates magnitude. Validated via Leave-One-State-Out (LOSO) cross-validation, run separately for initial and continued claims.</p>
-    </div>
-    <div class="method-card">
-      <div class="method-icon">[Confidence]</div>
-      <h3>Confidence Scores</h3>
-      <p>Each imputed county x sector receives one score. A gradient-boosting model, trained on observed states with leave-one-state-out validation, predicts a unit's mean absolute log error from prediction-based signals and QCEW structure; the score is the share of observed-state units with a higher predicted error. Observed months carry no score. <a href="notes/data-reliability.html" style="color:var(--accent);">Validation results →</a></p>
-      <div class="formula">target: mean |log1p(actual) − log1p(predicted)|<br>score ∈ [0, 1], higher = more reliable</div>
-    </div>
-    <div class="method-card">
-      <div class="method-icon">[Flags]</div>
-      <h3>Missing Value Flags</h3>
-      <p>Two distinct flags distinguish states where data does not exist from states that explicitly declined to share data, allowing downstream users to filter by data provenance.</p>
-    </div>
-    <div class="method-card">
-      <div class="method-icon">[NAICS]</div>
-      <h3>NAICS Sector Grouping</h3>
-      <p>Industries are reported at 2-digit NAICS level. Sectors 32/33 -> 31 (Manufacturing); 45 -> 44 (Retail); 49 -> 48 (Transportation) to ensure consistent cell coverage across states and time.</p>
-    </div>
-  </div>
+  <p class="section-sub">Observed administrative claims where states report them, model estimates everywhere else, and a label on every record saying which is which.</p>
+  <ol class="steps">
+    <li>
+      <h3>Collect state claims records</h3>
+      <p>County-by-industry UI claims were obtained from state labor agencies, through public downloads where available and through direct data requests otherwise. Records are harmonized to county GEOID × two-digit NAICS × month × claim type (sectors 31–33, 44–45 and 48–49 are combined). A missing county-industry-month is set to zero only if that county-industry appears elsewhere in the state's records.</p>
+      <div class="step-fact">602,409 observed continued-claims cells from 16 states</div>
+    </li>
+    <li>
+      <h3>Measure unemployment risk</h3>
+      <p>Following Frank, Ahn and Moro, risk relates continued claims to the workers either employed or claiming in the same local industry, with employment from the BLS QCEW. It is a claims-based measure, not the official unemployment rate.</p>
+      <div class="formula">UR = continued claims / (continued claims + QCEW employment)</div>
+    </li>
+    <li>
+      <h3>Assemble predictors</h3>
+      <p>1,057 predictors describe each county-industry-month: 960 ACS county characteristics, 31 QCEW employment, establishment and wage measures, 19 state-level UI series with lags and changes, 7 baseline allocations of state claims, 14 sparsity indicators, 6 calendar variables and 20 industry indicators.</p>
+    </li>
+    <li>
+      <h3>Estimate missing claims</h3>
+      <p>Three XGBoost models are combined: a classifier for whether claims are positive, a regression for each county's share of state-industry claims, and a learned state-industry total. The total is blended with the state UI series (80/20), allocated to counties by the predicted shares, weighted by the probability of positive claims, and reconciled so counties sum to the state-industry total.</p>
+      <div class="step-fact">Trained on 13 states meeting coverage rules (478,683 observations)</div>
+    </li>
+    <li>
+      <h3>Validate on held-out states</h3>
+      <p>Each training state is withheld in turn and predicted from the others. Aggregated to states, the estimates are also compared with the BLS LAUS unemployment rate.</p>
+      <div class="step-fact">Median held-out R² (log claims) 0.61 · LAUS month-to-month correlation 0.90</div>
+    </li>
+    <li>
+      <h3>Score each estimate</h3>
+      <p>Every imputed county × sector receives a confidence score from 0 to 1, learned from how accurately the model predicted comparable units in observed states. Observed records carry no score. <a href="notes/data-reliability.html">Details and validation →</a></p>
+      <div class="step-fact">Spearman ρ = −0.76 between score and realized error</div>
+    </li>
+  </ol>
+  <figure class="cs-fig method-fig">
+    <div class="cs-frame"><img src="images/fig_pipeline.png" alt="Continued-claims modeling pipeline: input sources, harmonization, three XGBoost components, blended anchor, county counts, and reconciliation" loading="lazy"><span class="cs-zoom">Click to enlarge</span></div>
+    <figcaption>Continued-claims modeling pipeline, from the dataset paper.</figcaption>
+  </figure>
 </section>
 
 <section id="download">
-  <div class="section-label">Data Access</div>
   <h2>Download the Dataset</h2>
   <p class="section-sub">The full panel dataset is available as a flat CSV, alongside a separate confidence-score lookup table.</p>
   <div class="dl-grid">
@@ -743,9 +767,7 @@ footer{border-top:1px solid var(--border);padding:2rem;text-align:center;color:v
 </section>
 
 <section id="team">
-  <div class="section-label">Research Team</div>
   <h2>Who We Are</h2>
-  <p class="section-sub">This project is launched by <a href="https://sites.pitt.edu/~mrfrank/resilientEconomy.html" target="_blank" style="color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent);">The Resilient Economy Lab</a> at University of Pittsburgh.</p>
   <div class="team-grid">
     <div class="team-card">
       <div class="team-avatar"><img src="images/team_pi.jpg" alt="PI" onerror="this.parentElement.textContent='PI'"></div>
