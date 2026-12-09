@@ -133,6 +133,13 @@ h2{font-size:clamp(1.8rem,3vw,2.5rem);font-weight:700;letter-spacing:-.025em;mar
 @media(max-width:860px){.stats-charts-grid{grid-template-columns:1fr;}}
 .chart-panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.5rem;}
 .chart-panel-title{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
+.map-note{display:flex;gap:1.5rem;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:1.25rem;padding:14px 18px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;font-size:13px;color:var(--muted);line-height:1.65;}
+.map-note>div{flex:1;min-width:280px;}
+.map-note b{color:var(--text);}
+.map-note-link{white-space:nowrap;color:var(--accent);font-weight:600;text-decoration:none;border:1px solid var(--accent);border-radius:999px;padding:7px 16px;transition:background .15s,color .15s;}
+.map-note-link:hover{background:var(--accent);color:#0d1117;}
+.chart-legend{display:flex;gap:16px;font-size:11px;color:var(--muted);margin-top:8px;}
+.chart-legend span::before{content:"";display:inline-block;width:14px;height:2px;margin-right:6px;vertical-align:3px;background:var(--c);}
 footer{border-top:1px solid var(--border);padding:2rem;text-align:center;color:var(--muted);font-size:12px;}
 
 /* ================= New Stories at County Resolution ================= */
@@ -242,14 +249,16 @@ footer{border-top:1px solid var(--border);padding:2rem;text-align:center;color:v
 <section id="intro">
   <div class="intro-label">National County-Level Dataset</div>
   <h1>Unemployment Risk<br>Across America</h1>
-  <p class="intro-sub">A county x industry panel dataset covering all 50 states and 19 NAICS sectors. Where state agencies do not report claims, values are imputed using a hurdle model with confidence scores quantifying prediction reliability.</p>
+  <p class="intro-sub">A county x industry x month panel covering all 50 states, DC and 20 NAICS sectors. Where state agencies do not report claims, values are imputed using a hurdle model, and each imputed county x sector carries a confidence score quantifying its expected reliability.</p>
   <div class="stat-row">
-    <div class="stat-card"><div class="stat-label">Counties</div><div class="stat-value" style="color:var(--accent)">3,142</div></div>
-    <div class="stat-card"><div class="stat-label">NAICS Sectors</div><div class="stat-value" style="color:var(--accent)">19</div></div>
-    <div class="stat-card"><div class="stat-label">Observed States</div><div class="stat-value" style="color:var(--accent2)">17</div></div>
-    <div class="stat-card"><div class="stat-label">Imputed States</div><div class="stat-value" style="color:#f0883e">33</div></div>
-    <div class="stat-card"><div class="stat-label">Time Span</div><div class="stat-value" style="color:var(--muted)">2019-2024</div></div>
+    <div class="stat-card"><div class="stat-label">Counties</div><div class="stat-value" style="color:var(--accent)" id="st-counties">3,152</div></div>
+    <div class="stat-card"><div class="stat-label">NAICS Sectors</div><div class="stat-value" style="color:var(--accent)" id="st-sectors">20</div></div>
+    <div class="stat-card"><div class="stat-label">Observed States</div><div class="stat-value" style="color:var(--accent2)" id="st-obs-states">16</div></div>
+    <div class="stat-card"><div class="stat-label">Imputed States</div><div class="stat-value" style="color:#f0883e" id="st-imp-states">35</div></div>
+    <div class="stat-card"><div class="stat-label">Observed Cells</div><div class="stat-value" style="color:var(--accent2)" id="st-obs-share">13.2%</div></div>
+    <div class="stat-card"><div class="stat-label">Time Span</div><div class="stat-value" style="color:var(--muted)" id="st-span">2017–2024</div></div>
   </div>
+  <p style="font-size:12px;color:var(--muted);margin-top:1rem;" id="st-note">Continued claims · 96 monthly periods · observed cells = county x sector x month cells with reported claims.</p>
 </section>
 
 <section id="map-section" style="max-width:1300px">
@@ -293,10 +302,10 @@ footer{border-top:1px solid var(--border);padding:2rem;text-align:center;color:v
   <div class="time-row">
     <div class="time-top">
       <span class="ctrl-label">TIME PERIOD</span>
-      <span class="time-current" id="time-display">2017-Q1</span>
+      <span class="time-current" id="time-display">Jan 2017</span>
       <button class="play-btn" id="play-btn">Play</button>
     </div>
-    <input type="range" id="time-slider" min="0" max="31" value="0" step="1">
+    <input type="range" id="time-slider" min="0" max="95" value="0" step="1">
     <div class="time-labels"><span>2017</span><span>2018</span><span>2019</span><span>2020</span><span>2021</span><span>2022</span><span>2023</span><span>2024</span></div>
   </div>
 
@@ -314,8 +323,8 @@ footer{border-top:1px solid var(--border);padding:2rem;text-align:center;color:v
         <div class="loading" id="side-loading"><div class="spinner"></div></div>
         <svg class="map-svg" id="side-map" viewBox="0 0 960 600" style="display:none"></svg>
         <div style="margin-top:10px;font-size:11px;color:var(--muted);line-height:1.9;">
-          <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;"><div style="width:12px;height:12px;border-radius:2px;background:#3fb950"></div>Observed data</div>
-          <div style="margin-bottom:3px;">Imputed — confidence score:</div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;"><div style="width:12px;height:12px;border-radius:2px;background:#3fb950"></div>Observed this month (score N/A)</div>
+          <div style="margin-bottom:3px;">Imputed this month — county x sector confidence score:</div>
           <div style="display:flex;align-items:center;gap:6px;">
             <span style="white-space:nowrap">Low</span>
             <div style="flex:1;height:8px;border-radius:4px;background:linear-gradient(to right,#1e1b4b,#3730a3,#60a5fa,#bfdbfe)"></div>
@@ -332,90 +341,104 @@ footer{border-top:1px solid var(--border);padding:2rem;text-align:center;color:v
       </div>
     </div>
   </div>
+  <div class="map-note">
+    <div><b>How to read this map.</b> Each county x sector x month shows the observed unemployment risk when claims were reported for that month; otherwise it shows the model estimate. Data Reliability is N/A for observed months and equals the county x sector confidence score for imputed months, so the same county and sector can switch between the two as you move the time slider.</div>
+    <a class="map-note-link" href="notes/data-reliability.html">Display rules and confidence-score validation <span>→</span></a>
+  </div>
 </section>
 
 <section id="stats-section">
   <div class="section-label">Data Insights</div>
   <h2>Summary Statistics</h2>
-  <p class="section-sub">Aggregate unemployment risk patterns across sectors and time, 2017–2024 (continued claims, observed states).</p>
+  <p class="section-sub" id="stats-sub">Pooled unemployment risk, continued claims, January 2017 – December 2024, all counties. Each county x sector x month uses observed claims where reported and model estimates elsewhere; risk is pooled as total claims / (total claims + total employment).</p>
   <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:1.5rem;margin-top:2rem;" class="stats-charts-grid">
     <div class="chart-panel">
-      <div class="chart-panel-title">Avg Risk by Sector</div>
-      <svg id="sector-chart" viewBox="0 0 420 340" style="width:100%;height:auto;display:block;"></svg>
+      <div class="chart-panel-title">Pooled Risk by Sector, 2017–2024</div>
+      <svg id="sector-chart" viewBox="0 0 420 420" style="width:100%;height:auto;display:block;"></svg>
     </div>
     <div class="chart-panel">
-      <div class="chart-panel-title">Avg Risk Over Time</div>
-      <svg id="time-series-chart" viewBox="0 0 560 280" style="width:100%;height:auto;display:block;"></svg>
+      <div class="chart-panel-title">Pooled Risk by Month</div>
+      <svg id="time-series-chart" viewBox="0 0 560 300" style="width:100%;height:auto;display:block;"></svg>
+      <div class="chart-legend"><span style="--c:#58a6ff">All counties (observed + imputed)</span><span style="--c:#3fb950">Observed cells only</span></div>
     </div>
+  </div>
+  <div class="big-stat-row" style="margin-top:1.5rem;">
+    <div class="big-stat"><div class="big-stat-val" id="bs-cells">4.58M</div><div class="big-stat-lbl">county x sector x month cells</div></div>
+    <div class="big-stat"><div class="big-stat-val" id="bs-conf">0.49</div><div class="big-stat-lbl">median confidence, imputed cells</div></div>
+    <div class="big-stat"><div class="big-stat-val" id="bs-high" style="color:#bfdbfe">15%</div><div class="big-stat-lbl">imputed cells with score &gt; 0.8</div></div>
+    <div class="big-stat"><div class="big-stat-val" id="bs-low" style="color:#a5b4fc">9%</div><div class="big-stat-lbl">imputed cells with score ≤ 0.2</div></div>
   </div>
 </section>
 <script>
 (function(){
-  // ── Chart 1: Horizontal bar — Avg Risk by Sector ──────────
-  const c1data = [{"sector": "21", "name": "Mining", "risk": 0.1611}, {"sector": "56", "name": "Administrative", "risk": 0.1504}, {"sector": "54", "name": "Professional Svcs", "risk": 0.1471}, {"sector": "23", "name": "Construction", "risk": 0.1405}, {"sector": "71", "name": "Arts", "risk": 0.14}, {"sector": "11", "name": "Agriculture", "risk": 0.1138}, {"sector": "53", "name": "Real Estate", "risk": 0.098}, {"sector": "51", "name": "Information", "risk": 0.0949}, {"sector": "72", "name": "Accommodation", "risk": 0.088}, {"sector": "81", "name": "Other Services", "risk": 0.0862}, {"sector": "62", "name": "Health Care", "risk": 0.0814}, {"sector": "42", "name": "Wholesale", "risk": 0.0794}, {"sector": "61", "name": "Education", "risk": 0.0674}, {"sector": "52", "name": "Finance", "risk": 0.0577}, {"sector": "92", "name": "Public Admin", "risk": 0.0403}, {"sector": "22", "name": "Utilities", "risk": 0.0359}];
-  const svg1 = d3.select('#sector-chart');
-  const W1=420, H1=340, ml=110, mr=20, mt=20, mb=20;
-  const x1 = d3.scaleLinear().domain([0, d3.max(c1data,d=>d.risk)*1.1]).range([ml,W1-mr]);
-  const y1 = d3.scaleBand().domain(c1data.map(d=>d.name)).range([mt,H1-mb]).padding(0.28);
-  const color1 = d=>d3.interpolateRgbBasis(['#1a6b9a','#27ae60','#f39c12','#e74c3c'])(d.risk/0.17);
+  const NAMES = {'11':'Agriculture','21':'Mining','22':'Utilities','23':'Construction','31':'Manufacturing','42':'Wholesale','44':'Retail','48':'Transportation','51':'Information','52':'Finance','53':'Real Estate','54':'Professional Svcs','55':'Management','56':'Administrative','61':'Education','62':'Health Care','71':'Arts','72':'Accommodation','81':'Other Services','92':'Public Admin'};
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const pct = (v,d)=>(v*100).toFixed(d)+'%';
+  fetch('webdata/summary.json').then(r=>r.json()).then(S=>{
+    // ── headline numbers ──
+    const set=(id,t)=>{const el=document.getElementById(id); if(el) el.textContent=t;};
+    set('st-counties', S.n_counties.toLocaleString());
+    set('st-sectors', S.n_sectors);
+    set('st-obs-states', S.n_states_observed);
+    set('st-imp-states', S.n_states_total - S.n_states_observed);
+    set('st-obs-share', pct(S.share_observed,1));
+    set('st-span', S.first_month.slice(0,4)+'–'+S.last_month.slice(0,4));
+    set('st-note', 'Continued claims · '+S.n_months+' monthly periods · observed cells = county x sector x month cells with reported claims.');
+    set('bs-cells', (S.n_cells/1e6).toFixed(2)+'M');
+    set('bs-conf', S.median_conf_imputed.toFixed(2));
+    set('bs-high', pct(S.share_conf_high,0));
+    set('bs-low', pct(S.share_conf_low,0));
 
-  svg1.append('g').selectAll('rect').data(c1data).join('rect')
-    .attr('x',ml).attr('y',d=>y1(d.name))
-    .attr('width',d=>x1(d.risk)-ml).attr('height',y1.bandwidth())
-    .attr('fill',color1).attr('rx',2);
+    // ── Chart 1: pooled risk by sector ──
+    const c1 = S.by_sector.map(d=>({name:NAMES[d.sector]||d.sector, risk:d.risk}));
+    const svg1=d3.select('#sector-chart'), W1=420,H1=420,ml=110,mr=40,mt=10,mb=10;
+    const mx=d3.max(c1,d=>d.risk);
+    const x1=d3.scaleLinear().domain([0,mx*1.1]).range([ml,W1-mr]);
+    const y1=d3.scaleBand().domain(c1.map(d=>d.name)).range([mt,H1-mb]).padding(0.25);
+    const col=d=>d3.interpolateRgbBasis(['#1a6b9a','#27ae60','#f39c12','#e74c3c'])(d.risk/mx);
+    svg1.append('g').selectAll('rect').data(c1).join('rect').attr('x',ml).attr('y',d=>y1(d.name))
+      .attr('width',d=>x1(d.risk)-ml).attr('height',y1.bandwidth()).attr('fill',col).attr('rx',2);
+    svg1.append('g').selectAll('text').data(c1).join('text').attr('x',d=>x1(d.risk)+4).attr('y',d=>y1(d.name)+y1.bandwidth()/2+4)
+      .text(d=>pct(d.risk,1)).attr('fill','#8b949e').attr('font-size','10px');
+    svg1.append('g').selectAll('text').data(c1).join('text').attr('x',ml-6).attr('y',d=>y1(d.name)+y1.bandwidth()/2+4)
+      .text(d=>d.name).attr('text-anchor','end').attr('fill','#e6edf3').attr('font-size','10.5px');
+    svg1.append('line').attr('x1',ml).attr('x2',ml).attr('y1',mt).attr('y2',H1-mb).attr('stroke','#30363d');
 
-  svg1.append('g').selectAll('text.val').data(c1data).join('text')
-    .attr('x',d=>x1(d.risk)+4).attr('y',d=>y1(d.name)+y1.bandwidth()/2+4)
-    .text(d=>(d.risk*100).toFixed(1)+'%')
-    .attr('fill','#8b949e').attr('font-size','10px');
-
-  svg1.append('g').selectAll('text.label').data(c1data).join('text')
-    .attr('x',ml-6).attr('y',d=>y1(d.name)+y1.bandwidth()/2+4)
-    .text(d=>d.name).attr('text-anchor','end')
-    .attr('fill','#e6edf3').attr('font-size','10.5px');
-
-  svg1.append('line').attr('x1',ml).attr('x2',ml).attr('y1',mt).attr('y2',H1-mb)
-    .attr('stroke','#30363d').attr('stroke-width',1);
-
-  // ── Chart 2: Line — Avg Risk Over Time ───────────────────
-  const c2data = [{"date": "2017-Q1", "risk": 0.061}, {"date": "2017-Q2", "risk": 0.0388}, {"date": "2017-Q3", "risk": 0.0321}, {"date": "2017-Q4", "risk": 0.0369}, {"date": "2018-Q1", "risk": 0.0514}, {"date": "2018-Q2", "risk": 0.0353}, {"date": "2018-Q3", "risk": 0.0276}, {"date": "2018-Q4", "risk": 0.0306}, {"date": "2019-Q1", "risk": 0.0388}, {"date": "2019-Q2", "risk": 0.0271}, {"date": "2019-Q3", "risk": 0.0219}, {"date": "2019-Q4", "risk": 0.0257}, {"date": "2020-Q1", "risk": 0.0597}, {"date": "2020-Q2", "risk": 0.1875}, {"date": "2020-Q3", "risk": 0.1637}, {"date": "2020-Q4", "risk": 0.0979}, {"date": "2021-Q1", "risk": 0.0884}, {"date": "2021-Q2", "risk": 0.0599}, {"date": "2021-Q3", "risk": 0.0374}, {"date": "2021-Q4", "risk": 0.0267}, {"date": "2022-Q1", "risk": 0.0387}, {"date": "2022-Q2", "risk": 0.021}, {"date": "2022-Q3", "risk": 0.0168}, {"date": "2022-Q4", "risk": 0.0249}, {"date": "2023-Q1", "risk": 0.0323}, {"date": "2023-Q2", "risk": 0.0243}, {"date": "2023-Q3", "risk": 0.0217}, {"date": "2023-Q4", "risk": 0.0232}, {"date": "2024-Q1", "risk": 0.028}, {"date": "2024-Q2", "risk": 0.0171}, {"date": "2024-Q3", "risk": 0.0155}, {"date": "2024-Q4", "risk": 0.0188}];
-  const svg2 = d3.select('#time-series-chart');
-  const W2=560, H2=280, ml2=44, mr2=16, mt2=16, mb2=36;
-
-  const x2 = d3.scalePoint().domain(c2data.map(d=>d.date)).range([ml2,W2-mr2]);
-  const y2 = d3.scaleLinear().domain([0, d3.max(c2data,d=>d.risk)*1.08]).range([H2-mb2,mt2]);
-  const line2 = d3.line().x(d=>x2(d.date)).y(d=>y2(d.risk)).curve(d3.curveMonotoneX);
-
-  // COVID annotation
-  svg2.append('line')
-    .attr('x1',x2('2020-Q2')).attr('x2',x2('2020-Q2'))
-    .attr('y1',mt2).attr('y2',H2-mb2)
-    .attr('stroke','#e74c3c').attr('stroke-width',1).attr('stroke-dasharray','4,3').attr('opacity',0.6);
-  svg2.append('text')
-    .attr('x',x2('2020-Q2')+4).attr('y',mt2+12)
-    .text('COVID-19').attr('fill','#e74c3c').attr('font-size','9px');
-
-  // Area fill
-  const area2 = d3.area().x(d=>x2(d.date)).y0(H2-mb2).y1(d=>y2(d.risk)).curve(d3.curveMonotoneX);
-  svg2.append('path').datum(c2data).attr('d',area2)
-    .attr('fill','#58a6ff').attr('opacity',0.08);
-
-  svg2.append('path').datum(c2data).attr('d',line2)
-    .attr('fill','none').attr('stroke','#58a6ff').attr('stroke-width',2);
-
-  // X axis — year ticks only
-  const yearTicks = c2data.filter(d=>d.date.endsWith('Q1'));
-  svg2.append('g').selectAll('text').data(yearTicks).join('text')
-    .attr('x',d=>x2(d.date)).attr('y',H2-mb2+14)
-    .text(d=>d.date.slice(0,4)).attr('text-anchor','middle')
-    .attr('fill','#8b949e').attr('font-size','10px');
-
-  // Y axis ticks
-  svg2.append('g').attr('transform',`translate(${ml2},0)`)
-    .call(d3.axisLeft(y2).ticks(4).tickFormat(d=>(d*100).toFixed(0)+'%'))
-    .call(g=>g.select('.domain').remove())
-    .call(g=>g.selectAll('line').attr('x2',W2-ml2-mr2).attr('stroke','#30363d').attr('stroke-dasharray','2,3'))
-    .call(g=>g.selectAll('text').attr('fill','#8b949e').attr('font-size','10px'));
+    // ── Chart 2: pooled risk by month ──
+    const all=S.by_month, obs=S.by_month_observed;
+    const svg2=d3.select('#time-series-chart'), W2=560,H2=300,ml2=44,mr2=16,mt2=16,mb2=30;
+    const dates=all.map(d=>d.date);
+    const x2=d3.scalePoint().domain(dates).range([ml2,W2-mr2]);
+    const y2=d3.scaleLinear().domain([0,d3.max(all.concat(obs),d=>d.risk)*1.08]).range([H2-mb2,mt2]);
+    const line=d3.line().x(d=>x2(d.date)).y(d=>y2(d.risk)).curve(d3.curveMonotoneX);
+    svg2.append('g').attr('transform',`translate(${ml2},0)`)
+      .call(d3.axisLeft(y2).ticks(5).tickFormat(d=>(d*100).toFixed(0)+'%'))
+      .call(g=>g.select('.domain').remove())
+      .call(g=>g.selectAll('line').attr('x2',W2-ml2-mr2).attr('stroke','#30363d').attr('stroke-dasharray','2,3'))
+      .call(g=>g.selectAll('text').attr('fill','#8b949e').attr('font-size','10px'));
+    if(x2('2020-04')!==undefined){
+      svg2.append('line').attr('x1',x2('2020-04')).attr('x2',x2('2020-04')).attr('y1',mt2).attr('y2',H2-mb2)
+        .attr('stroke','#e74c3c').attr('stroke-dasharray','4,3').attr('opacity',0.6);
+      svg2.append('text').attr('x',x2('2020-04')+4).attr('y',mt2+10).text('COVID-19').attr('fill','#e74c3c').attr('font-size','9px');
+    }
+    svg2.append('path').datum(all).attr('d',d3.area().x(d=>x2(d.date)).y0(H2-mb2).y1(d=>y2(d.risk)).curve(d3.curveMonotoneX))
+      .attr('fill','#58a6ff').attr('opacity',0.08);
+    svg2.append('path').datum(obs).attr('d',line).attr('fill','none').attr('stroke','#3fb950').attr('stroke-width',1.5).attr('opacity',0.9);
+    svg2.append('path').datum(all).attr('d',line).attr('fill','none').attr('stroke','#58a6ff').attr('stroke-width',2);
+    svg2.append('g').selectAll('text').data(dates.filter(d=>d.endsWith('-01'))).join('text')
+      .attr('x',d=>x2(d)).attr('y',H2-mb2+16).text(d=>d.slice(0,4)).attr('text-anchor','middle').attr('fill','#8b949e').attr('font-size','10px');
+    // hover readout
+    const tip=svg2.append('text').attr('x',W2-mr2).attr('y',mt2+10).attr('text-anchor','end').attr('fill','#e6edf3').attr('font-size','10px');
+    const vline=svg2.append('line').attr('y1',mt2).attr('y2',H2-mb2).attr('stroke','#8b949e').attr('opacity',0);
+    const obsBy=Object.fromEntries(obs.map(d=>[d.date,d.risk]));
+    svg2.append('rect').attr('x',ml2).attr('y',mt2).attr('width',W2-ml2-mr2).attr('height',H2-mt2-mb2).attr('fill','transparent')
+      .on('mousemove',function(ev){
+        const [mx_]=d3.pointer(ev); const i=Math.max(0,Math.min(dates.length-1,Math.round((mx_-ml2)/x2.step())));
+        const d=dates[i]; vline.attr('x1',x2(d)).attr('x2',x2(d)).attr('opacity',0.5);
+        tip.text(MON[+d.slice(5)-1]+' '+d.slice(0,4)+' · all '+pct(all[i].risk,2)+(obsBy[d]!==undefined?' · observed '+pct(obsBy[d],2):''));
+      })
+      .on('mouseleave',()=>{vline.attr('opacity',0);tip.text('');});
+  }).catch(()=>{document.getElementById('stats-sub').textContent='Summary statistics could not be loaded.';});
 })();
 </script>
 
@@ -685,8 +708,8 @@ footer{border-top:1px solid var(--border);padding:2rem;text-align:center;color:v
     <div class="method-card">
       <div class="method-icon">[Confidence]</div>
       <h3>Confidence Scores</h3>
-      <p>Confidence is estimated entirely from predicted outputs - never from actual counts - so scores generalize to unseen states. Five signals are combined via a Ridge-regression-learned weighting:</p>
-      <div class="formula">location quotient . prediction ratio<br>p_positive . zero rate . entropy</div>
+      <p>Each imputed county x sector receives one score. A gradient-boosting model, trained on observed states with leave-one-state-out validation, predicts a unit's mean absolute log error from prediction-based signals and QCEW structure; the score is the share of observed-state units with a higher predicted error. Observed months carry no score. <a href="notes/data-reliability.html" style="color:var(--accent);">Validation results →</a></p>
+      <div class="formula">target: mean |log1p(actual) − log1p(predicted)|<br>score ∈ [0, 1], higher = more reliable</div>
     </div>
     <div class="method-card">
       <div class="method-icon">[Flags]</div>
@@ -748,130 +771,153 @@ footer{border-top:1px solid var(--border);padding:2rem;text-align:center;color:v
 
 <footer>Built with D3.js - Data: BLS QCEW, Census ACS, State UI Agencies - University of Pittsburgh</footer>
 <script>
-const MONTHS = [];
-for(let y=2017;y<=2024;y++) for(let q=1;q<=4;q++) MONTHS.push(y+'-Q'+q);
-
+// ================= Interactive map (monthly, county x sector) =================
+// Data: webdata/meta.json + one compact binary file per sector (webdata/s_<sector>.bin),
+// fetched on demand and cached. Layout of each file (month-major, nC counties x nM months):
+//   uint16 risk[nM*nC] (risk * risk_scale, risk_na = no data)
+//   uint8  status[nM*nC] (0 no data, 1 observed, 2 imputed, 3 partly imputed [all-sectors view])
+//   uint8  conf[nM*nC]   (score * conf_scale, conf_na = N/A)
 const NAICS_NAMES = {'11':'Agriculture','21':'Mining','22':'Utilities','23':'Construction','31':'Manufacturing','42':'Wholesale','44':'Retail','48':'Transportation','51':'Information','52':'Finance','53':'Real Estate','54':'Professional Svcs','55':'Management','56':'Administrative','61':'Education','62':'Health Care','71':'Arts','72':'Accommodation','81':'Other Services','92':'Public Admin'};
-
 const STATE_NAMES = {'01':'Alabama','02':'Alaska','04':'Arizona','05':'Arkansas','06':'California','08':'Colorado','09':'Connecticut','10':'Delaware','11':'DC','12':'Florida','13':'Georgia','15':'Hawaii','16':'Idaho','17':'Illinois','18':'Indiana','19':'Iowa','20':'Kansas','21':'Kentucky','22':'Louisiana','23':'Maine','24':'Maryland','25':'Massachusetts','26':'Michigan','27':'Minnesota','28':'Mississippi','29':'Missouri','30':'Montana','31':'Nebraska','32':'Nevada','33':'New Hampshire','34':'New Jersey','35':'New Mexico','36':'New York','37':'North Carolina','38':'North Dakota','39':'Ohio','40':'Oklahoma','41':'Oregon','42':'Pennsylvania','44':'Rhode Island','45':'South Carolina','46':'South Dakota','47':'Tennessee','48':'Texas','49':'Utah','50':'Vermont','51':'Virginia','53':'Washington','54':'West Virginia','55':'Wisconsin','56':'Wyoming'};
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const NODATA = '#1a1a1a';
 
-const STATE_ABBREV = {'01':'AL','02':'AK','04':'AZ','05':'AR','06':'CA','08':'CO','09':'CT','10':'DE','11':'DC','12':'FL','13':'GA','15':'HI','16':'ID','17':'IL','18':'IN','19':'IA','20':'KS','21':'KY','22':'LA','23':'ME','24':'MD','25':'MA','26':'MI','27':'MN','28':'MS','29':'MO','30':'MT','31':'NE','32':'NV','33':'NH','34':'NJ','35':'NM','36':'NY','37':'NC','38':'ND','39':'OH','40':'OK','41':'OR','42':'PA','44':'RI','45':'SC','46':'SD','47':'TN','48':'TX','49':'UT','50':'VT','51':'VA','53':'WA','54':'WV','55':'WI','56':'WY'};
+let META = null, MONTHS = [], colOf = {};
+const cache = {};                       // sector -> {risk, status, conf} | Promise
+let currentIdx = 0, currentSector = 'ALL', selected = null, playInterval = null, isPlaying = false;
+let mainPaths = null, sidePaths = null;
 
-let dataByKey = {}, topoData = null;
-let currentIdx = 0, currentSector = 'ALL', currentClaimType = 'continued', playInterval = null, isPlaying = false;
+const riskScale = d3.scaleSequential().domain([0,0.25]).interpolator(t=>d3.interpolateRgbBasis(['#0d3b6e','#1a6b9a','#27ae60','#f39c12','#e74c3c'])(t)).clamp(true);
+const confInterp = d3.interpolateRgbBasis(['#1e1b4b','#3730a3','#60a5fa','#bfdbfe']);
 
-const riskScale = d3.scaleSequential().domain([0,0.25]).interpolator(t=>d3.interpolateRgbBasis(['#0d3b6e','#1a6b9a','#27ae60','#f39c12','#e74c3c'])(t));
-const confColorScale = d3.scaleSequential().domain([0,1]).interpolator(d3.interpolateRgbBasis(['#7f1d1d','#b45309','#15803d']));
+function monthLabel(m){ return MON[+m.slice(5,7)-1]+' '+m.slice(0,4); }
+
+function loadSector(s){
+  if(cache[s]) return Promise.resolve(cache[s]);
+  return fetch('webdata/s_'+s+'.bin').then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(buf=>{
+    const n = META.geoids.length * MONTHS.length;
+    cache[s] = { risk:new Uint16Array(buf,0,n), status:new Uint8Array(buf,2*n,n), conf:new Uint8Array(buf,3*n,n) };
+    return cache[s];
+  });
+}
+
+function cell(d, col){
+  // value of county column `col` in month currentIdx, or null
+  if(col===undefined || !d) return null;
+  const k = currentIdx*META.geoids.length + col;
+  const st = d.status[k];
+  if(st===0 || d.risk[k]===META.risk_na) return null;
+  const c = d.conf[k];
+  return { risk:d.risk[k]/META.risk_scale, status:st, conf: c===META.conf_na ? null : c/META.conf_scale };
+}
 
 function reliabilityColor(v){
-  if(!v) return '#1a1a1a';
-  if(!v.pred) return '#3fb950';  // observed = solid green
-  const c = (v.conf!==null&&v.conf!==undefined) ? v.conf : 0.5;
-  return d3.interpolateRgbBasis(['#1e1b4b','#3730a3','#60a5fa','#bfdbfe'])(c);
+  if(!v) return NODATA;
+  if(v.status===1) return '#3fb950';                 // observed month: no score
+  return confInterp(v.conf===null ? 0.5 : v.conf);
 }
 
-
-// Normalise multi-range NAICS codes to match website dropdown values
-const SECTOR_NORM = {'31-33':'31','44-45':'44','48-49':'48'};
-function normSector(s){ return SECTOR_NORM[s]||s; }
-
-
-function getVal(geoid, date, sector, claimType){
-  if(sector==='ALL'){
-    let s=0,c=0,anyP=false,cs=0,cc=0;
-    Object.keys(NAICS_NAMES).forEach(n=>{
-      const r=dataByKey[claimType+'_'+geoid+'_'+date+'_'+(SECTOR_NORM[n]||n)];
-      if(r){s+=r.risk;c++;if(r.pred){anyP=true;if(r.conf){cs+=r.conf;cc++;}}}
-    });
-    return c>0?{risk:s/c,pred:anyP,conf:cc>0?cs/cc:null}:null;
-  }
-  return dataByKey[claimType+'_'+geoid+'_'+date+'_'+(SECTOR_NORM[sector]||sector)]||null;
+function sourceBadge(v){
+  if(v.status===1) return '<span class="badge badge-obs">Observed</span>';
+  if(v.status===3) return '<span class="badge badge-pred">Partly imputed</span>';
+  return '<span class="badge badge-pred">Imputed</span>';
 }
 
-function drawMap(svgId, counties, statesLine, path, date, sector, mode, claimType){
-  const svg=d3.select('#'+svgId);
-  svg.selectAll('*').remove();
-  svg.append('g').selectAll('path').data(counties.features).join('path')
-    .attr('d',path)
-    .attr('fill',d=>{
-      const v=getVal(String(d.id).padStart(5,'0'),date,sector,claimType);
-      if(!v) return '#1a1a1a';
-      return mode==='reliability'?reliabilityColor(v):riskScale(v.risk);
-    })
-    .attr('stroke','#111').attr('stroke-width',0.25)
-    .on('click',function(event,d){
-      const v=getVal(String(d.id).padStart(5,'0'),date,sector,claimType);
-      const el=document.getElementById('county-detail');
-      const gid=String(d.id).padStart(5,'0');const stateFips=gid.substring(0,2);
-      const stateName=STATE_NAMES[stateFips]||stateFips;
-      if(!v){el.innerHTML='<div style="color:var(--muted)">No data for county '+gid+'</div>';return;}
-      el.innerHTML=
-        '<div class="detail-row"><span class="detail-key">GEOID</span><span class="detail-val">'+d.id+'</span></div>'+
-        '<div class="detail-row"><span class="detail-key">State</span><span class="detail-val">'+stateName+'</span></div>'+
-        '<div class="detail-row"><span class="detail-key">Claim Type</span><span class="detail-val">'+(claimType==='initial'?'Initial':'Continued')+'</span></div>'+
-        '<div class="detail-row"><span class="detail-key">Date</span><span class="detail-val">'+date+'</span></div>'+
-        '<div class="detail-row"><span class="detail-key">Sector</span><span class="detail-val">'+(sector==='ALL'?'All Sectors':sector+' - '+NAICS_NAMES[sector])+'</span></div>'+
-        '<div class="detail-row"><span class="detail-key">Unemployment Risk</span><span class="detail-val" style="color:var(--accent)">'+(v.risk*100).toFixed(2)+'%</span></div>'+
-        '<div class="detail-row"><span class="detail-key">Confidence Score</span><span class="detail-val">'+(v.conf!==null&&v.conf!==undefined?v.conf.toFixed(2):'N/A')+'</span></div>'+
-        '<div class="detail-row"><span class="detail-key">Source</span><span class="detail-val">'+(v.pred?'<span class="badge badge-pred">Imputed</span>':'<span class="badge badge-obs">Observed</span>')+'</span></div>';
-    });
-  svg.append('path').datum(statesLine).attr('d',path).attr('fill','none').attr('stroke','#58a6ff').attr('stroke-width',1.2).attr('opacity',0.7);
-  // Outer nation border
-  const nation=topojson.feature(topoData,topoData.objects.nation);
-  if(nation) svg.append('path').datum(nation).attr('d',path).attr('fill','none').attr('stroke','#e6edf3').attr('stroke-width',1.8).attr('opacity',0.9);
+function renderDetail(){
+  const el = document.getElementById('county-detail');
+  if(!selected){ el.innerHTML='Click any county on the map to view details here.'; return; }
+  const d = cache[currentSector], v = cell(d, colOf[selected]);
+  const stateName = STATE_NAMES[selected.substring(0,2)] || selected.substring(0,2);
+  const row = (k,val,style)=>'<div class="detail-row"><span class="detail-key">'+k+'</span><span class="detail-val"'+(style?' style="'+style+'"':'')+'>'+val+'</span></div>';
+  let html = row('GEOID', selected) + row('State', stateName) +
+             row('Month', monthLabel(MONTHS[currentIdx])) +
+             row('Sector', currentSector==='ALL' ? 'All Sectors' : currentSector+' - '+NAICS_NAMES[currentSector]);
+  if(!v){ el.innerHTML = html + row('Unemployment Risk','No data'); return; }
+  let rel;
+  if(v.status===1) rel = 'N/A (observed)';
+  else rel = v.conf===null ? 'Not available' : v.conf.toFixed(2) + (currentSector==='ALL' ? ' (mean of imputed sectors)' : '');
+  el.innerHTML = html +
+    row('Unemployment Risk', (v.risk*100).toFixed(2)+'%', 'color:var(--accent)') +
+    row('Data Reliability', rel) +
+    row('Source', sourceBadge(v));
 }
 
-function update(){
-  const date=MONTHS[currentIdx];
-  document.getElementById('time-display').textContent=date;
-  if(!topoData) return;
-  const proj=d3.geoAlbersUsa().scale(1280).translate([480,300]);
-  const path=d3.geoPath().projection(proj);
-  const counties=topojson.feature(topoData,topoData.objects.counties);
-  const statesLine=topojson.mesh(topoData,topoData.objects.states,(a,b)=>a!==b);
-  const mode=document.getElementById('map-view-select').value;
-  drawMap('main-map',counties,statesLine,path,date,currentSector,mode,currentClaimType);
-  drawMap('side-map',counties,statesLine,path,date,currentSector,'reliability',currentClaimType);
+function recolor(){
+  const date = MONTHS[currentIdx];
+  document.getElementById('time-display').textContent = monthLabel(date);
+  const d = cache[currentSector];
+  if(!d || !mainPaths) return;
+  const mode = document.getElementById('map-view-select').value;
+  document.getElementById('main-map-label').textContent = mode==='reliability' ? 'Data Reliability' : 'Unemployment Risk';
+  mainPaths.attr('fill', f=>{ const v=cell(d, f.col); return !v ? NODATA : (mode==='reliability' ? reliabilityColor(v) : riskScale(v.risk)); });
+  sidePaths.attr('fill', f=>reliabilityColor(cell(d, f.col)));
+  renderDetail();
+}
+
+function setSector(s){
+  currentSector = s;
+  if(cache[s] && !(cache[s] instanceof Promise)){ recolor(); return; }
+  document.getElementById('main-map-label').textContent = 'Loading sector data…';
+  loadSector(s).then(()=>{ if(currentSector===s) recolor(); })
+    .catch(()=>{ document.getElementById('main-map-label').textContent = 'Could not load data for this sector'; });
+}
+
+function drawBase(topo){
+  const proj = d3.geoAlbersUsa().scale(1280).translate([480,300]);
+  const path = d3.geoPath().projection(proj);
+  const feats = topojson.feature(topo, topo.objects.counties).features;
+  feats.forEach(f=>{ f.gid = String(f.id).padStart(5,'0'); f.col = colOf[f.gid]; });
+  const statesLine = topojson.mesh(topo, topo.objects.states, (a,b)=>a!==b);
+  const nation = topojson.feature(topo, topo.objects.nation);
+  const build = (svgId, clickable)=>{
+    const svg = d3.select('#'+svgId); svg.selectAll('*').remove();
+    const p = svg.append('g').selectAll('path').data(feats).join('path')
+      .attr('d', path).attr('fill', NODATA).attr('stroke','#111').attr('stroke-width',0.25);
+    if(clickable) p.style('cursor','pointer').on('click',(ev,f)=>{ selected=f.gid; renderDetail(); });
+    svg.append('path').datum(statesLine).attr('d',path).attr('fill','none').attr('stroke','#58a6ff').attr('stroke-width',1.2).attr('opacity',0.7);
+    svg.append('path').datum(nation).attr('d',path).attr('fill','none').attr('stroke','#e6edf3').attr('stroke-width',1.8).attr('opacity',0.9);
+    return p;
+  };
+  mainPaths = build('main-map', true);
+  sidePaths = build('side-map', true);
 }
 
 async function init(){
-  const results = await Promise.all([
-    fetch('https://cdn.jsdelivr.net/npm/us-atlas@3/counties-10m.json'),
-    fetch('https://media.githubusercontent.com/media/ucfnlih/UI-website/main/website_data.csv')
-  ]);
-  topoData = await results[0].json();
-
-  const csvText = await results[1].text();
-  const lines = csvText.trim().split('\n');
-  lines.slice(1).forEach(line=>{
-    const parts = line.split(',');
-    const geoid=parts[0],risk=parts[1],date=parts[2],sector=parts[3],conf=parts[4],pred=parts[5],claimType=parts[6];
-    const ct=(claimType||'continued').trim();
-    const normSec=SECTOR_NORM[sector]||sector;
-    const key=ct+'_'+geoid+'_'+date+'_'+normSec;
-    dataByKey[key]={geoid:geoid,risk:parseFloat(risk)||0,date:date,sector:sector,conf:conf?parseFloat(conf):null,pred:pred&&pred.trim()==='True',claimType:ct};
-  });
-
-
-  ['map-loading','side-loading'].forEach(id=>document.getElementById(id).style.display='none');
-  ['main-map','side-map'].forEach(id=>document.getElementById(id).style.display='block');
-
-  update();
+  try{
+    const [topo, meta] = await Promise.all([
+      fetch('https://cdn.jsdelivr.net/npm/us-atlas@3/counties-10m.json').then(r=>r.json()),
+      fetch('webdata/meta.json').then(r=>r.json())
+    ]);
+    META = meta; MONTHS = meta.months;
+    meta.geoids.forEach((g,i)=>colOf[g]=i);
+    const slider = document.getElementById('time-slider');
+    slider.max = MONTHS.length-1;
+    const lbl = document.querySelector('.time-labels');
+    const years = [...new Set(MONTHS.map(m=>m.slice(0,4)))];
+    lbl.innerHTML = years.map(y=>'<span>'+y+'</span>').join('');
+    drawBase(topo);
+    await loadSector('ALL');
+    ['map-loading','side-loading'].forEach(id=>document.getElementById(id).style.display='none');
+    ['main-map','side-map'].forEach(id=>document.getElementById(id).style.display='block');
+    recolor();
+  }catch(e){
+    ['map-loading','side-loading'].forEach(id=>{ document.getElementById(id).innerHTML='Map data could not be loaded.'; });
+  }
 }
 
-document.getElementById('time-slider').addEventListener('input',function(){currentIdx=+this.value;update();});
-document.getElementById('sector-select').addEventListener('change',function(){currentSector=this.value;update();});
-document.getElementById('map-view-select').addEventListener('change',update);
-
+document.getElementById('time-slider').addEventListener('input',function(){ currentIdx=+this.value; recolor(); });
+document.getElementById('sector-select').addEventListener('change',function(){ setSector(this.value); });
+document.getElementById('map-view-select').addEventListener('change', recolor);
 document.getElementById('play-btn').addEventListener('click',function(){
-  if(isPlaying){clearInterval(playInterval);isPlaying=false;this.textContent='Play';}
-  else{isPlaying=true;this.textContent='Pause';
-    playInterval=setInterval(()=>{
-      currentIdx=(currentIdx+1)%MONTHS.length;
-      document.getElementById('time-slider').value=currentIdx;
-      update();
-      if(currentIdx===MONTHS.length-1){clearInterval(playInterval);isPlaying=false;document.getElementById('play-btn').textContent='Play';}
-    },500);}
+  if(isPlaying){ clearInterval(playInterval); isPlaying=false; this.textContent='Play'; return; }
+  isPlaying=true; this.textContent='Pause';
+  if(currentIdx===MONTHS.length-1) currentIdx=0;
+  playInterval=setInterval(()=>{
+    currentIdx=Math.min(currentIdx+1, MONTHS.length-1);
+    document.getElementById('time-slider').value=currentIdx;
+    recolor();
+    if(currentIdx===MONTHS.length-1){ clearInterval(playInterval); isPlaying=false; document.getElementById('play-btn').textContent='Play'; }
+  },250);
 });
 document.querySelectorAll('.nav-links a').forEach(a=>{
   a.addEventListener('click',function(){

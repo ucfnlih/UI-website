@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Display Rules and Confidence-Score Validation | U.S. Unemployment Risk</title>
+<style>
+:root{--bg:#0d1117;--surface:#161b22;--surface2:#21262d;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--accent:#58a6ff;--accent2:#3fb950;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);line-height:1.7;}
+nav{position:sticky;top:0;z-index:10;background:rgba(13,17,23,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:56px;}
+nav a{color:var(--muted);text-decoration:none;font-size:13px;}
+nav a:hover{color:var(--text);}
+.brand{font-size:15px;font-weight:600;color:var(--text);}
+main{max-width:860px;margin:0 auto;padding:4rem 2rem 5rem;}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:.75rem;}
+h1{font-size:clamp(1.8rem,3.2vw,2.5rem);font-weight:700;letter-spacing:-.025em;line-height:1.2;margin-bottom:1rem;}
+.lead{font-size:16px;color:var(--muted);margin-bottom:2.5rem;}
+h2{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:3rem 0 1rem;padding-top:1.5rem;border-top:1px solid var(--border);}
+p{font-size:14.5px;margin-bottom:1rem;}
+ul,ol{margin:0 0 1rem 1.3rem;font-size:14.5px;}
+li{margin-bottom:.45rem;}
+strong{color:#fff;}
+code{font-family:'SF Mono',Menlo,monospace;font-size:12.5px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:1px 5px;}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.25rem 0 1.5rem;}
+@media(max-width:700px){.rules{grid-template-columns:1fr;}}
+.rule{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.25rem;border-top:3px solid var(--c);}
+.rule h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--c);margin-bottom:.6rem;}
+.rule dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem .9rem;font-size:13.5px;}
+.rule dt{color:var(--muted);}
+.callout{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:1rem 1.25rem;margin:1.25rem 0;font-size:14px;}
+.example{width:100%;border-collapse:collapse;font-size:13px;margin:1rem 0 1.5rem;}
+.example th,.example td{padding:7px 10px;border-bottom:1px solid var(--border);text-align:left;}
+.example th{color:var(--muted);font-weight:600;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;}
+.example td.num{font-variant-numeric:tabular-nums;}
+.obs{color:var(--accent2);font-weight:600;}
+.imp{color:var(--accent);font-weight:600;}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:1.25rem 0 1.5rem;}
+@media(max-width:700px){.stats{grid-template-columns:1fr 1fr;}}
+.stat{background:var(--surface2);padding:.9rem 1rem;}
+.stat b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em;color:var(--accent);}
+.stat span{font-size:11.5px;color:var(--muted);line-height:1.4;display:block;margin-top:3px;}
+figure{margin:1.5rem 0;}
+.frame{background:#fff;border-radius:12px;padding:12px;}
+.frame img{width:100%;height:auto;display:block;}
+figcaption{font-size:12.5px;color:var(--muted);margin-top:.7rem;}
+.back{display:inline-flex;gap:8px;align-items:center;margin-top:3rem;font-size:13.5px;font-weight:600;color:var(--accent);text-decoration:none;padding:9px 18px;border:1px solid var(--accent);border-radius:999px;}
+.back:hover{background:var(--accent);color:#0d1117;}
+</style>
+</head>
+<body>
+<nav>
+  <span class="brand">U.S. Unemployment Risk</span>
+  <a href="../index.html#map-section">← Back to the map</a>
+</nav>
+
+<main>
+  <div class="eyebrow">Technical note · Interactive map</div>
+  <h1>Display Rules and Confidence-Score Validation</h1>
+  <p class="lead">How the county map combines observed and imputed unemployment risk, what the Data Reliability panel reports, and how well the confidence score tracks actual imputation error.</p>
+
+  <h2>1. Unit of observation</h2>
+  <p>The map shows <strong>continued claims</strong> at the county × 2-digit NAICS sector × month level, January 2017 – December 2024 (96 months). For every cell, unemployment risk is</p>
+  <div class="callout"><code>unemployment risk = claims / (claims + employment)</code>, with employment from the BLS Quarterly Census of Employment and Wages (QCEW, monthly employment levels).</div>
+  <p>Cells with zero or missing QCEW employment have no defined risk and are shown as <em>no data</em>.</p>
+
+  <h2>2. Display rules</h2>
+  <p>Each cell is classified using the month-specific availability of reported claims:</p>
+  <div class="rules">
+    <div class="rule" style="--c:#3fb950">
+      <h3>Observed cell</h3>
+      <dl>
+        <dt>Condition</dt><dd>The state agency reported claims for this county, sector and month.</dd>
+        <dt>Risk</dt><dd>Computed from the <strong>observed</strong> claim count. The model prediction is not used.</dd>
+        <dt>Reliability</dt><dd><strong>N/A</strong>. No confidence score applies to an observed value.</dd>
+      </dl>
+    </div>
+    <div class="rule" style="--c:#58a6ff">
+      <h3>Imputed cell</h3>
+      <dl>
+        <dt>Condition</dt><dd>No reported claims for this county, sector and month.</dd>
+        <dt>Risk</dt><dd>Computed from the <strong>predicted</strong> claim count of the final imputation model.</dd>
+        <dt>Reliability</dt><dd>The <strong>confidence score of the county × sector unit</strong>.</dd>
+      </dl>
+    </div>
+  </div>
+  <p>The confidence score is estimated once per county × sector unit, using every month in which that unit is imputed. It has no month dimension. A unit receives a score as soon as it has at least one imputed month, so having a score does not mean that the unit has no observed data.</p>
+
+  <h2>3. Reading the Data Reliability panel over time</h2>
+  <p>Because the classification is made month by month, the same county and sector can change category as the time slider moves. For a given county × sector, the Data Reliability panel therefore takes one of two values:</p>
+  <ol>
+    <li><strong>N/A</strong>, in months where claims were observed (shown in green);</li>
+    <li><strong>the unit's confidence score</strong>, in months where the value is imputed. Because the score is defined at the county × sector level, it is <strong>identical in every imputed month</strong> of that unit.</li>
+  </ol>
+  <p>Illustrative sequence for one county × sector with partial reporting:</p>
+  <table class="example">
+    <thead><tr><th>Month</th><th>Source</th><th>Unemployment risk</th><th>Data reliability</th></tr></thead>
+    <tbody>
+      <tr><td>Jan 2021</td><td class="obs">Observed</td><td>observed value</td><td>N/A</td></tr>
+      <tr><td>Feb 2021</td><td class="obs">Observed</td><td>observed value</td><td>N/A</td></tr>
+      <tr><td>Mar 2021</td><td class="imp">Imputed</td><td>model estimate</td><td class="num">0.62</td></tr>
+      <tr><td>Apr 2021</td><td class="imp">Imputed</td><td>model estimate</td><td class="num">0.62</td></tr>
+    </tbody>
+  </table>
+  <p>In states that report no continued claims, every month is imputed, so the panel shows a constant score for each county × sector throughout the period. In reporting states, most cells are observed; imputed cells there fill months or sectors missing from the agency files.</p>
+
+  <h2>4. The "All Sectors" view</h2>
+  <ul>
+    <li><strong>Risk</strong> is pooled across sectors: total claims / (total claims + total employment), using observed claims for observed sectors and predicted claims for imputed sectors.</li>
+    <li><strong>Source</strong> is <em>Observed</em> when every sector of the county is observed in that month, <em>Imputed</em> when every sector is imputed, and <em>Partly imputed</em> otherwise.</li>
+    <li><strong>Data reliability</strong> is N/A for fully observed county-months; otherwise it is the unweighted mean confidence score of the sectors that are imputed in that month. Unlike a single sector, this average can change from month to month as the set of imputed sectors changes.</li>
+  </ul>
+
+  <h2>5. How the confidence score is built</h2>
+  <p>The score is designed to rank imputed county × sector units by their expected imputation error, using only information available for states without reported claims.</p>
+  <ul>
+    <li><strong>Target.</strong> For each county × sector in the observed states, the mean absolute log error between actual and out-of-state predicted monthly claims, <code>mean |log1p(actual) − log1p(predicted)|</code>.</li>
+    <li><strong>Inputs.</strong> Prediction-based signals (level, volatility and zero rate of predicted claims, mean and dispersion of the predicted probability of positive claims, prediction entropy, the county's share of predicted state × sector claims, and five state × sector agreement scores), QCEW industry-structure covariates and the sector.</li>
+    <li><strong>Model.</strong> Histogram gradient boosting, evaluated with leave-one-state-out (LOSO) cross-validation and refit on all observed states for the final scores.</li>
+    <li><strong>Scale.</strong> An imputed unit's score is the share of observed-state units whose predicted error is higher than its own. A score of 0.8 means the unit's expected error is lower than that of 80% of the validation units. Scores range from 0 (least reliable) to 1 (most reliable).</li>
+  </ul>
+
+  <h2>6. Validation results</h2>
+  <p>Validation uses the observed states only. Each state is held out in turn, so every score below is computed without any information from the state being evaluated.</p>
+  <div class="stats">
+    <div class="stat"><b>12,139</b><span>county × sector units in 16 observed states</span></div>
+    <div class="stat"><b>ρ = −0.76</b><span>Spearman correlation, score vs. realized error</span></div>
+    <div class="stat"><b>4.54 → 0.01</b><span>mean abs. log error, lowest vs. highest score bin</span></div>
+    <div class="stat"><b>61,879</b><span>imputed units scored, 3,153 counties</span></div>
+  </div>
+  <figure>
+    <div class="frame"><img src="../images/fig_confidence_validation.png" alt="Validation of the county x sector confidence score: hexbin of LOSO confidence versus realized error, and realized error by confidence-score bin"></div>
+    <figcaption>(a) Leave-one-state-out confidence score versus the realized mean absolute log error of each county × sector unit; the line is the binned median. (b) Realized mean absolute log error by confidence-score bin, pooled over all county × sector × month rows.</figcaption>
+  </figure>
+  <table class="example">
+    <thead><tr><th>Score bin</th><th>Mean abs. log error</th><th>Pooled R² (log)</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr><td>0.0 – 0.1</td><td class="num">4.543</td><td class="num">−5.29</td><td class="num">62,871</td></tr>
+      <tr><td>0.1 – 0.2</td><td class="num">1.593</td><td class="num">−0.46</td><td class="num">64,176</td></tr>
+      <tr><td>0.2 – 0.3</td><td class="num">0.751</td><td class="num">0.58</td><td class="num">62,255</td></tr>
+      <tr><td>0.3 – 0.4</td><td class="num">0.658</td><td class="num">0.69</td><td class="num">56,059</td></tr>
+      <tr><td>0.4 – 0.5</td><td class="num">0.517</td><td class="num">0.81</td><td class="num">70,557</td></tr>
+      <tr><td>0.5 – 0.6</td><td class="num">0.442</td><td class="num">0.89</td><td class="num">67,272</td></tr>
+      <tr><td>0.6 – 0.7</td><td class="num">0.352</td><td class="num">0.95</td><td class="num">66,817</td></tr>
+      <tr><td>0.7 – 0.8</td><td class="num">0.229</td><td class="num">0.95</td><td class="num">64,829</td></tr>
+      <tr><td>0.8 – 0.9</td><td class="num">0.066</td><td class="num">0.70</td><td class="num">48,297</td></tr>
+      <tr><td>0.9 – 1.0</td><td class="num">0.012</td><td class="num">0.16</td><td class="num">39,276</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Interpretation.</strong> Realized error falls monotonically across all ten score bins, from 4.54 in the lowest bin to 0.012 in the highest. The two lowest bins (scores ≤ 0.2) average an error of 3.05, against 0.40 for all remaining units. The score therefore separates the small set of unreliable imputations from the large majority that track observed claims closely.</p>
+  <p>Pooled R² is lower in the two highest bins even though their errors are the smallest. These units have nearly constant, mostly zero, claim counts, so there is little variance for R² to explain; mean absolute log error is the more informative metric there.</p>
+  <p><strong>Practical guidance.</strong> Treat imputed values with scores of 0.2 or lower as indicative only, and prefer aggregation across counties or months when using them. Of all imputed county × sector × month cells shown on the map, 9% fall in this range and 15% score above 0.8.</p>
+
+  <a class="back" href="../index.html#map-section">← Back to the map</a>
+</main>
+</body>
+</html>
